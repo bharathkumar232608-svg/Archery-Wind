@@ -227,7 +227,9 @@
       targets.push({ x: minX + span * 0.25, baseY: groundY - 90, y: groundY - 90, radius: 44, moveAmp: 0, moveSpeed: 0, phase: 0 });
       targets.push({ x: minX + span * 0.65, baseY: groundY - 175, y: groundY - 175, radius: 42, moveAmp: 0, moveSpeed: 0, phase: 0 });
     } else if (round === 3) {
-      targets.push({ x: minX + span * 0.55, baseY: groundY - 140, y: groundY - 140, radius: 42, moveAmp: 24, moveSpeed: 1.5, phase: 0 });
+      // Level 3: Shooting power challenge with near and far targets
+      targets.push({ x: minX + span * 0.12, baseY: groundY - 115, y: groundY - 115, radius: 42, moveAmp: 12, moveSpeed: 1.3, phase: 0 });
+      targets.push({ x: minX + span * 0.88, baseY: groundY - 135, y: groundY - 135, radius: 40, moveAmp: 20, moveSpeed: 1.5, phase: 1.0 });
     } else if (round === 4) {
       targets.push({ x: minX + span * 0.3, baseY: groundY - 105, y: groundY - 105, radius: 40, moveAmp: 0, moveSpeed: 0, phase: 0 });
       targets.push({ x: minX + span * 0.78, baseY: groundY - 155, y: groundY - 155, radius: 38, moveAmp: 22, moveSpeed: 1.6, phase: 1.2 });
