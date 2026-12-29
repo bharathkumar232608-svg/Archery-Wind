@@ -567,6 +567,10 @@
       togglePause();
       return;
     }
+    if ((e.key === "r" || e.key === "R") && gameState !== "MENU") {
+      startMatch();
+      return;
+    }
     if (gameState !== "AIMING") return;
 
     if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
