@@ -1049,13 +1049,13 @@
     const startX = archer.x + 16;
     const startY = archer.y - 10;
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-    for (let i = 1; i <= 10; i++) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    for (let i = 1; i <= 14; i++) {
       const t = i * 0.055;
-      // Preview intentionally omits wind so player must read the wind gauge!
-      const px = startX + aimVelocity.vx * t;
+      // Calculate predicted position using angle, power, gravity, and wind
+      const px = startX + aimVelocity.vx * t + 0.5 * windAccel * t * t;
       const py = startY + aimVelocity.vy * t + 0.5 * GRAVITY * t * t;
-      ctx.globalAlpha = 1 - i * 0.08;
+      ctx.globalAlpha = Math.max(0.1, 1 - i * 0.065);
       ctx.beginPath();
       ctx.arc(px, py, 3, 0, Math.PI * 2);
       ctx.fill();
