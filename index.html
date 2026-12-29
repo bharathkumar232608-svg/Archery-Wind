@@ -44,10 +44,11 @@
       <button id="muteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     </header>
 
-    <!-- Aiming / Power Readout -->
-    <div id="aimReadout" class="aim-readout hidden">
-      <span>Power: <strong id="powerPct">0%</strong></span>
-      <span>Angle: <strong id="angleDeg">0°</strong></span>
+    <!-- Aiming / Power Readout & Slider -->
+    <div id="powerControlBar" class="power-control-bar hidden">
+      <label for="powerSlider" class="power-label">POWER <strong id="powerPct">65%</strong></label>
+      <input id="powerSlider" type="range" min="20" max="100" value="65" />
+      <span class="angle-label">ANGLE <strong id="angleDeg">22°</strong></span>
     </div>
 
     <!-- Start Screen Overlay (Sports-Themed Main Menu) -->

@@ -144,8 +144,8 @@ body {
   transform: scale(0.95);
 }
 
-/* Aim Readout */
-.aim-readout {
+/* Power Control Bar */
+.power-control-bar {
   position: absolute;
   bottom: 20px;
   left: 50%;
@@ -153,17 +153,24 @@ body {
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   backdrop-filter: blur(8px);
-  padding: 8px 18px;
+  padding: 10px 20px;
   border-radius: 999px;
   display: flex;
-  gap: 20px;
-  font-size: 0.95rem;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.9rem;
   z-index: 10;
-  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
-.aim-readout strong {
+.power-control-bar strong {
   color: var(--accent);
+}
+
+#powerSlider {
+  width: 150px;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 /* Overlays */

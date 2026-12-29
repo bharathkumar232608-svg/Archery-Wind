@@ -15,7 +15,8 @@
   const pauseBtn = document.getElementById("pauseBtn");
   const muteBtn = document.getElementById("muteBtn");
 
-  const aimReadout = document.getElementById("aimReadout");
+  const aimReadout = document.getElementById("powerControlBar");
+  const powerSlider = document.getElementById("powerSlider");
   const powerPctEl = document.getElementById("powerPct");
   const angleDegEl = document.getElementById("angleDeg");
 
@@ -298,6 +299,7 @@
     pauseScreen.classList.add("hidden");
     gameOverScreen.classList.add("hidden");
     hud.classList.remove("hidden");
+    aimReadout.classList.remove("hidden");
 
     positionTargetForRound();
     rollWind();
@@ -502,9 +504,15 @@
     aimVelocity.vx = Math.cos(rad) * speed;
     aimVelocity.vy = Math.sin(rad) * speed;
     powerPctEl.textContent = `${kbPowerPct}%`;
+    powerSlider.value = String(kbPowerPct);
     angleDegEl.textContent = `${kbAngleDeg}°`;
     aimReadout.classList.remove("hidden");
   }
+
+  powerSlider.addEventListener("input", () => {
+    kbPowerPct = Number(powerSlider.value);
+    syncKeyboardAim();
+  });
 
   function shootArrow() {
     if (gameState !== "AIMING") return;
