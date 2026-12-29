@@ -11,6 +11,7 @@
   const timerValue = document.getElementById("timerValue");
   const windArrow = document.getElementById("windArrow");
   const windValue = document.getElementById("windValue");
+  const windMeterFill = document.getElementById("windMeterFill");
   const arrowsLeftEl = document.getElementById("arrowsLeft");
   const pauseBtn = document.getElementById("pauseBtn");
   const muteBtn = document.getElementById("muteBtn");
@@ -239,6 +240,20 @@
     }
   }
 
+  function updateWindUI() {
+    windDisplaySpeed = (windAccel / 15).toFixed(1);
+    windValue.textContent = `${Math.abs(windDisplaySpeed)} m/s`;
+    windArrow.textContent = windAccel >= 0 ? "→" : "←";
+
+    const pct = Math.min(100, Math.round((Math.abs(windAccel) / 180) * 100));
+    const color = pct > 65 ? "#ef4444" : pct > 35 ? "#f59e0b" : "#22c55e";
+    windArrow.style.color = color;
+    if (windMeterFill) {
+      windMeterFill.style.width = `${pct}%`;
+      windMeterFill.style.background = color;
+    }
+  }
+
   function rollWind() {
     if (round === 1) {
       // Calm wind for basic aiming
@@ -250,21 +265,14 @@
       const mag = minWind + Math.random() * (maxWind - minWind);
       windAccel = dir * mag;
     }
-    windDisplaySpeed = (windAccel / 15).toFixed(1);
-
-    windValue.textContent = `${Math.abs(windDisplaySpeed)} m/s`;
-    windArrow.textContent = windAccel >= 0 ? "→" : "←";
-    windArrow.style.color = Math.abs(windAccel) > 110 ? "#ef4444" : "#f59e0b";
+    updateWindUI();
   }
 
   function shiftWind() {
     const delta = (Math.random() - 0.5) * 65;
     const maxWind = 70 + round * 22;
     windAccel = Math.max(-maxWind, Math.min(maxWind, windAccel + delta));
-    windDisplaySpeed = (windAccel / 15).toFixed(1);
-    windValue.textContent = `${Math.abs(windDisplaySpeed)} m/s`;
-    windArrow.textContent = windAccel >= 0 ? "→" : "←";
-    windArrow.style.color = Math.abs(windAccel) > 110 ? "#ef4444" : "#f59e0b";
+    updateWindUI();
     spawnPopup(width * 0.5, 110, "WIND SHIFT!", "#bae6fd");
   }
 
