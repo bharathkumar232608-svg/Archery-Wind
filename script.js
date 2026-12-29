@@ -223,7 +223,9 @@
     if (round === 1) {
       targets.push({ x: minX + span * 0.15, baseY: groundY - 110, y: groundY - 110, radius: 48, moveAmp: 0, moveSpeed: 0, phase: 0 });
     } else if (round === 2) {
-      targets.push({ x: minX + span * 0.4, baseY: groundY - 125, y: groundY - 125, radius: 44, moveAmp: 0, moveSpeed: 0, phase: 0 });
+      // Level 2: Two stationary targets at different distances and heights requiring angle adjustment
+      targets.push({ x: minX + span * 0.25, baseY: groundY - 90, y: groundY - 90, radius: 44, moveAmp: 0, moveSpeed: 0, phase: 0 });
+      targets.push({ x: minX + span * 0.65, baseY: groundY - 175, y: groundY - 175, radius: 42, moveAmp: 0, moveSpeed: 0, phase: 0 });
     } else if (round === 3) {
       targets.push({ x: minX + span * 0.55, baseY: groundY - 140, y: groundY - 140, radius: 42, moveAmp: 24, moveSpeed: 1.5, phase: 0 });
     } else if (round === 4) {
