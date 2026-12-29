@@ -167,6 +167,8 @@
   let hitPopups = [];
   let burstParticles = [];
   let grassBlades = [];
+  let skyGradient = null;
+  let groundGradient = null;
 
   // --- Resize & Environment Setup ---
   function resize() {
@@ -179,6 +181,15 @@
     groundY = height - Math.max(85, height * 0.14);
     archer.x = Math.max(85, Math.min(150, width * 0.12));
     archer.y = groundY - 48;
+
+    skyGradient = ctx.createLinearGradient(0, 0, 0, groundY);
+    skyGradient.addColorStop(0, "#1e3a8a");
+    skyGradient.addColorStop(0.55, "#3b82f6");
+    skyGradient.addColorStop(1, "#bae6fd");
+
+    groundGradient = ctx.createLinearGradient(0, groundY, 0, height);
+    groundGradient.addColorStop(0, "#15803d");
+    groundGradient.addColorStop(1, "#064e3b");
 
     initEnvironment();
     if (gameState !== "MENU") {
@@ -767,11 +778,7 @@
 
   // --- Rendering ---
   function drawSky() {
-    const grad = ctx.createLinearGradient(0, 0, 0, groundY);
-    grad.addColorStop(0, "#1e3a8a");
-    grad.addColorStop(0.55, "#3b82f6");
-    grad.addColorStop(1, "#bae6fd");
-    ctx.fillStyle = grad;
+    ctx.fillStyle = skyGradient;
     ctx.fillRect(0, 0, width, groundY);
 
     // Sun
@@ -868,23 +875,20 @@
   }
 
   function drawGround(timeSec) {
-    const gGrad = ctx.createLinearGradient(0, groundY, 0, height);
-    gGrad.addColorStop(0, "#15803d");
-    gGrad.addColorStop(1, "#064e3b");
-    ctx.fillStyle = gGrad;
+    ctx.fillStyle = groundGradient;
     ctx.fillRect(0, groundY, width, height - groundY);
 
-    // Swaying grass blades
+    // Swaying grass blades (batched into a single stroke for smooth 60fps)
     const sway = (windAccel / 140) * 10;
     ctx.strokeStyle = "#22c55e";
     ctx.lineWidth = 2;
+    ctx.beginPath();
     for (const b of grassBlades) {
       const tipX = b.x + sway + Math.sin(timeSec * 3 + b.phase) * 3;
-      ctx.beginPath();
       ctx.moveTo(b.x, groundY + 2);
       ctx.lineTo(tipX, groundY - b.h);
-      ctx.stroke();
     }
+    ctx.stroke();
   }
 
   function drawRangeDetails(timeSec) {
