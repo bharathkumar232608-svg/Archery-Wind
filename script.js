@@ -148,11 +148,13 @@
   let activeArrow = null;
   let stuckArrows = [];
 
-  // Drag aiming
+  // Drag & keyboard aiming
   let isDragging = false;
   let dragStart = { x: 0, y: 0 };
   let dragCurrent = { x: 0, y: 0 };
   let aimVelocity = { vx: 0, vy: 0 };
+  let kbAngleDeg = 22;
+  let kbPowerPct = 65;
 
   // Visuals
   let clouds = [];
@@ -494,9 +496,66 @@
     });
   });
 
+  function syncKeyboardAim() {
+    const rad = (-kbAngleDeg * Math.PI) / 180;
+    const speed = (kbPowerPct / 100) * MAX_POWER;
+    aimVelocity.vx = Math.cos(rad) * speed;
+    aimVelocity.vy = Math.sin(rad) * speed;
+    powerPctEl.textContent = `${kbPowerPct}%`;
+    angleDegEl.textContent = `${kbAngleDeg}°`;
+    aimReadout.classList.remove("hidden");
+  }
+
+  function shootArrow() {
+    if (gameState !== "AIMING") return;
+    const speed = Math.hypot(aimVelocity.vx, aimVelocity.vy);
+    if (speed < 120) return;
+
+    arrowsLeft -= 1;
+    updateHUD();
+    sfx.release();
+
+    activeArrow = {
+      x: archer.x + 16,
+      y: archer.y - 10,
+      vx: aimVelocity.vx,
+      vy: aimVelocity.vy,
+      angle: Math.atan2(aimVelocity.vy, aimVelocity.vx),
+      trail: [],
+    };
+    aimReadout.classList.add("hidden");
+    gameState = "FLYING";
+  }
+
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
       togglePause();
+      return;
+    }
+    if (gameState !== "AIMING") return;
+
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+      e.preventDefault();
+      kbAngleDeg = Math.min(80, kbAngleDeg + 2);
+      syncKeyboardAim();
+    } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      kbAngleDeg = Math.max(-15, kbAngleDeg - 2);
+      syncKeyboardAim();
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      kbPowerPct = Math.min(100, kbPowerPct + 4);
+      syncKeyboardAim();
+    } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      e.preventDefault();
+      kbPowerPct = Math.max(20, kbPowerPct - 4);
+      syncKeyboardAim();
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (Math.hypot(aimVelocity.vx, aimVelocity.vy) < 120) {
+        syncKeyboardAim();
+      }
+      shootArrow();
     }
   });
 
@@ -969,7 +1028,8 @@
   }
 
   function drawTrajectoryPreview() {
-    if (!isDragging || gameState !== "AIMING") return;
+    if (gameState !== "AIMING") return;
+    if (!isDragging && aimReadout.classList.contains("hidden")) return;
     const startX = archer.x + 16;
     const startY = archer.y - 10;
 
