@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archery Wind</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-card">
+        <span class="hud-label">SCORE</span>
+        <span id="scoreValue" class="hud-value">0</span>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">ROUND</span>
+        <span id="roundValue" class="hud-value">1 / 6</span>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">TIME</span>
+        <span id="timerValue" class="hud-value">45s</span>
+      </div>
+
+      <div class="hud-card wind-card">
+        <span class="hud-label">WIND</span>
+        <div class="wind-display">
+          <span id="windArrow" class="wind-arrow">→</span>
+          <span id="windValue" class="hud-value">0.0 m/s</span>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <span class="hud-label">ARROWS</span>
+        <div id="arrowsLeft" class="arrows-pips"></div>
+      </div>
+
+      <button id="pauseBtn" class="icon-btn" title="Pause Game" aria-label="Pause Game">⏸</button>
+      <button id="muteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    </header>
+
+    <!-- Aiming / Power Readout -->
+    <div id="aimReadout" class="aim-readout hidden">
+      <span>Power: <strong id="powerPct">0%</strong></span>
+      <span>Angle: <strong id="angleDeg">0°</strong></span>
+    </div>
+
+    <!-- Start Screen Overlay (Sports-Themed Main Menu) -->
+    <section id="startScreen" class="overlay">
+      <div class="modal">
+        <div class="badge">OUTDOOR TARGET ARCHERY</div>
+        <h1>Archery Wind</h1>
+        <p class="subtitle">
+          Step up to the shooting line. Read the wind, draw your bow, and hit the bullseye across 6 progressive levels.
+        </p>
+        <div class="level-select">
+          <span class="hud-label">SELECT STARTING LEVEL</span>
+          <div id="levelButtons" class="level-buttons">
+            <button class="level-btn active" data-level="1">1</button>
+            <button class="level-btn" data-level="2">2</button>
+            <button class="level-btn" data-level="3">3</button>
+            <button class="level-btn" data-level="4">4</button>
+            <button class="level-btn" data-level="5">5</button>
+            <button class="level-btn" data-level="6">6</button>
+          </div>
+        </div>
+        <div class="best-score-line">
+          Best Score: <strong id="bestScoreStart">0</strong>
+        </div>
+        <div class="modal-actions">
+          <button id="startBtn" class="primary-btn">Play</button>
+          <button id="instructionsBtn" class="secondary-btn">Instructions</button>
+          <button id="exitBtn" class="secondary-btn">Exit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instructions Overlay -->
+    <section id="instructionsScreen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge">HOW TO PLAY</div>
+        <h2>Range Rules</h2>
+        <div class="controls-guide">
+          <div class="guide-item">
+            <strong>Click &amp; Drag</strong>
+            <span>Pull back from the archer to set power &amp; angle</span>
+          </div>
+          <div class="guide-item">
+            <strong>Release</strong>
+            <span>Loose the arrow into the wind</span>
+          </div>
+          <div class="guide-item">
+            <strong>Read the Wind</strong>
+            <span>Watch the wind gauge, wind sock, and grass sway</span>
+          </div>
+          <div class="guide-item">
+            <strong>Scoring &amp; Timer</strong>
+            <span>Bullseye = 100 pts. Clear each round within 45s!</span>
+          </div>
+        </div>
+        <button id="closeInstructionsBtn" class="primary-btn">Back to Menu</button>
+      </div>
+    </section>
+
+    <!-- Exit Overlay -->
+    <section id="exitScreen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge">SESSION ENDED</div>
+        <h2>Thanks for Playing!</h2>
+        <p class="subtitle">You can safely close this browser tab, or return to the range anytime.</p>
+        <button id="reopenMenuBtn" class="primary-btn">Return to Main Menu</button>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pauseScreen" class="overlay hidden">
+      <div class="modal">
+        <div class="badge">GAME PAUSED</div>
+        <h2>Take a Breather</h2>
+        <p class="subtitle">The wind is waiting. Ready to resume?</p>
+        <div class="modal-actions">
+          <button id="resumeBtn" class="primary-btn">Resume</button>
+          <button id="pauseRestartBtn" class="secondary-btn">Restart Match</button>
+          <button id="pauseMenuBtn" class="secondary-btn">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory / Game Over Overlay -->
+    <section id="gameOverScreen" class="overlay hidden">
+      <div class="modal">
+        <div id="endBadge" class="badge">VICTORY</div>
+        <h2 id="finalTitle">Great Shooting!</h2>
+        <p id="endSubtitle" class="subtitle hidden"></p>
+        <div class="final-stats">
+          <div class="stat-box">
+            <span class="stat-label">Final Score</span>
+            <span id="finalScore" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Bullseyes</span>
+            <span id="finalBullseyes" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Best Score</span>
+            <span id="bestScoreEnd" class="stat-num">0</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="restartBtn" class="primary-btn">Play Again</button>
+          <button id="endMenuBtn" class="secondary-btn">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
