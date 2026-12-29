@@ -54,6 +54,7 @@
   const MAX_POWER = 920; // px/s
   const MAX_DRAG_DIST = 160;
   const STORAGE_KEY = "archery_wind_best_score";
+  const UNLOCK_KEY = "archery_wind_unlocked_level";
 
   // --- Audio Synthesizer (Web Audio API, no external assets) ---
   class SoundFX {
@@ -135,6 +136,7 @@
   let arrowsLeft = ARROWS_PER_ROUND;
   let roundTimer = ROUND_TIME;
   let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+  let unlockedLevel = Math.max(1, Math.min(TOTAL_ROUNDS, Number(localStorage.getItem(UNLOCK_KEY) || 1)));
 
   // Wind in px/s^2 horizontal acceleration (positive = blowing right, negative = blowing left)
   let windAccel = 0;
@@ -332,6 +334,14 @@
     }
   }
 
+  function updateLevelButtons() {
+    levelButtons.forEach((btn) => {
+      const lvl = Number(btn.dataset.level);
+      btn.disabled = lvl > unlockedLevel;
+      btn.title = lvl > unlockedLevel ? `Complete Level ${lvl - 1} to unlock` : `Start at Level ${lvl}`;
+    });
+  }
+
   function returnToMenu() {
     gameState = "MENU";
     isDragging = false;
@@ -341,6 +351,7 @@
     pauseScreen.classList.add("hidden");
     gameOverScreen.classList.add("hidden");
     bestScoreStart.textContent = bestScore;
+    updateLevelButtons();
     startScreen.classList.remove("hidden");
   }
 
@@ -350,6 +361,10 @@
       return;
     }
     round += 1;
+    if (round > unlockedLevel) {
+      unlockedLevel = round;
+      localStorage.setItem(UNLOCK_KEY, String(unlockedLevel));
+    }
     arrowsLeft = ARROWS_PER_ROUND;
     roundTimer = ROUND_TIME;
     stuckArrows = [];
@@ -1176,6 +1191,7 @@
 
   // --- Init ---
   bestScoreStart.textContent = bestScore;
+  updateLevelButtons();
   window.addEventListener("resize", resize);
   resize();
   requestAnimationFrame(loop);
